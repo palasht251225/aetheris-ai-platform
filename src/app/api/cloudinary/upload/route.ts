@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cloudinary, isCloudinaryConfigured, getServerCloudName } from "@/lib/cloudinary-server";
+import { assertSafeRemoteUrl } from "@/lib/security";
 import { CloudinaryAsset } from "@/types";
 
 export async function POST(req: NextRequest) {
@@ -23,6 +24,12 @@ export async function POST(req: NextRequest) {
       remoteUrl = body.url;
       if (!remoteUrl) {
         return NextResponse.json({ error: "File or image URL is required" }, { status: 400 });
+      }
+      // SSRF protection: block private RFC1918, loopback, and cloud metadata endpoints
+      try {
+        assertSafeRemoteUrl(remoteUrl);
+      } catch (ssrfErr: any) {
+        return NextResponse.json({ error: ssrfErr.message }, { status: 400 });
       }
     }
 

@@ -205,6 +205,126 @@ async function runTests() {
     }
   });
 
+  // 10. v2.0 Production Upgrades Verification
+  await test("GET /api/health & /dashboard/system (Observability Console)", async () => {
+    const [hRes, pRes] = await Promise.all([
+      fetch(`${BASE_URL}/api/health`),
+      fetch(`${BASE_URL}/dashboard/system`),
+    ]);
+    if (hRes.status !== 200) throw new Error(`Health failed: ${hRes.status}`);
+    if (pRes.status !== 200) throw new Error(`System page failed: ${pRes.status}`);
+    const h = await hRes.json();
+    if (!h.subsystems?.database || !h.subsystems?.redis || !h.subsystems?.encryption) {
+      throw new Error("Missing subsystem status keys");
+    }
+  });
+
+  await test("SSRF Protection on /api/cloudinary/upload & /api/vision", async () => {
+    const r1 = await fetch(`${BASE_URL}/api/cloudinary/upload`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: "http://169.254.169.254/latest/meta-data/" }),
+    });
+    if (r1.status !== 400) throw new Error(`Expected 400 SSRF block on upload, got ${r1.status}`);
+    const r2 = await fetch(`${BASE_URL}/api/vision`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imageUrl: "http://127.0.0.1:8080/internal" }),
+    });
+    if (r2.status !== 400) throw new Error(`Expected 400 SSRF block on vision, got ${r2.status}`);
+  });
+
+  await test("POST /api/generate Prompt Cache HIT + Rate-Limit Headers", async () => {
+    const payload = { templateId: "linkedin-post", fields: { topic: "Cache Verification Test" } };
+    const r1 = await fetch(`${BASE_URL}/api/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!r1.headers.get("x-ratelimit-limit")) throw new Error("Missing X-RateLimit-Limit header");
+    const r2 = await fetch(`${BASE_URL}/api/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (r2.headers.get("x-cache") !== "HIT") {
+      throw new Error(`Expected X-Cache: HIT on duplicate prompt, got ${r2.headers.get("x-cache")}`);
+    }
+  });
+
+  await test("POST /api/generate/stream (True SSE Token Streaming)", async () => {
+    const res = await fetch(`${BASE_URL}/api/generate/stream`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: "Write a short summary about Next.js blog articles" }),
+    });
+    if (res.status !== 200) throw new Error(`Stream failed: ${res.status}`);
+    if (!res.headers.get("content-type")?.includes("text/event-stream")) {
+      throw new Error("Expected text/event-stream content-type");
+    }
+    const text = await res.text();
+    if (!text.includes("event: token") || !text.includes("event: done")) {
+      throw new Error("Stream missing token or done SSE events");
+    }
+  });
+
+  await test("POST /api/webhooks/stripe (Idempotency Replay Guard)", async () => {
+    const evt = {
+      id: `evt_test_${Date.now()}`,
+      type: "checkout.session.completed",
+      data: { object: { metadata: { userId: "demo-tenant", credits: 50 } } },
+    };
+    const r1 = await fetch(`${BASE_URL}/api/webhooks/stripe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(evt),
+    });
+    const d1 = await r1.json();
+    if (d1.idempotentReplay !== false) throw new Error("First webhook should not be replay");
+    const r2 = await fetch(`${BASE_URL}/api/webhooks/stripe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(evt),
+    });
+    const d2 = await r2.json();
+    if (d2.idempotentReplay !== true) throw new Error("Second webhook must be flagged as replay");
+  });
+
+  await test("POST /api/cloudinary/sign & /api/jobs (Signed Uploads + Async Queue)", async () => {
+    const signRes = await fetch(`${BASE_URL}/api/cloudinary/sign`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subfolder: "tests" }),
+    });
+    if (signRes.status !== 200) throw new Error(`Sign failed: ${signRes.status}`);
+    const jobRes = await fetch(`${BASE_URL}/api/jobs`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jobType: "rag_reindex" }),
+    });
+    if (jobRes.status !== 202) throw new Error(`Expected 202 Accepted for job, got ${jobRes.status}`);
+  });
+
+  await test("POST /api/auth/register & /api/auth/session (scrypt + HMAC Cookie)", async () => {
+    const email = `tester-${Date.now()}@aetheris.ai`;
+    const reg = await fetch(`${BASE_URL}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Test Architect", email, password: "StrongPassword123" }),
+    });
+    if (reg.status !== 200) throw new Error(`Register failed: ${reg.status}`);
+    const setCookie = reg.headers.get("set-cookie") || "";
+    if (!setCookie.includes("aetheris_session=")) throw new Error("Missing session cookie");
+    const cookieHeader = setCookie.split(";")[0];
+    const sess = await fetch(`${BASE_URL}/api/auth/session`, {
+      headers: { Cookie: cookieHeader },
+    });
+    const sData = await sess.json();
+    if (!sData.authenticated || sData.user.email !== email) {
+      throw new Error("Session verification failed");
+    }
+  });
+
   console.log("\n=================================================");
   console.log(`📊 Test Results: ${passed} Passed, ${failed} Failed`);
   console.log("=================================================\n");

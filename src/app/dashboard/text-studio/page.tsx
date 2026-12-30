@@ -121,10 +121,12 @@ export default function TextStudioPage() {
     }
 
     setIsGenerating(true);
-    setGeneratedOutput(null);
+    setGeneratedOutput("");
+    setEditableText("");
+    setIsEditing(false);
 
     try {
-      const res = await fetch("/api/generate", {
+      const res = await fetch("/api/generate/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -134,28 +136,60 @@ export default function TextStudioPage() {
         }),
       });
 
-      const data = await res.json();
+      if (!res.ok || !res.body) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Streaming generation failed");
+      }
 
-      if (!res.ok) {
-        throw new Error(data.error || "Generation request failed");
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let fullText = "";
+      let resolvedModel = "gemini-1.5-flash";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const blocks = buffer.split("\n\n");
+        buffer = blocks.pop() || "";
+
+        for (const block of blocks) {
+          const eventLine = block.split("\n").find((l) => l.startsWith("event:"));
+          const dataLine = block.split("\n").find((l) => l.startsWith("data:"));
+          if (!eventLine || !dataLine) continue;
+
+          const eventName = eventLine.replace("event:", "").trim();
+          const payload = JSON.parse(dataLine.replace("data:", "").trim());
+
+          if (eventName === "meta" && payload.model) {
+            resolvedModel = payload.model;
+            setModelUsed(resolvedModel);
+          } else if (eventName === "token" && payload.delta) {
+            fullText += payload.delta;
+            setGeneratedOutput(fullText);
+            setEditableText(fullText);
+          } else if (eventName === "done" && payload.model) {
+            resolvedModel = payload.model;
+            setModelUsed(resolvedModel);
+          } else if (eventName === "error") {
+            throw new Error(payload.message || "Streaming error");
+          }
+        }
       }
 
       spendCredits(selectedTemplate.costCredits);
-
       addGeneration({
         title: formData.topic || formData.productName || formData.task || selectedTemplate.name,
         templateId: selectedTemplate.id,
         category: selectedTemplate.category,
         prompt: JSON.stringify(formData),
-        content: data.text,
+        content: fullText,
         creditsCost: selectedTemplate.costCredits,
       });
 
-      setGeneratedOutput(data.text);
-      setEditableText(data.text);
-      setModelUsed(data.model);
-      setIsEditing(false);
-      showToast(`Generated successfully! (-${selectedTemplate.costCredits} credits)`);
+      showToast(`Streamed successfully! (-${selectedTemplate.costCredits} credits)`);
     } catch (err: any) {
       setErrorMessage(err.message || "An unexpected error occurred while generating.");
     } finally {

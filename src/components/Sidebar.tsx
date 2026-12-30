@@ -17,6 +17,7 @@ import {
   Github,
   Linkedin,
   Database,
+  Activity,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { CREATOR_INFO } from "@/data/creator";
@@ -51,6 +52,12 @@ const navigationItems = [
     href: "/dashboard/knowledge-base",
     icon: Database,
     badge: "RAG",
+  },
+  {
+    name: "System & Auth",
+    href: "/dashboard/system",
+    icon: Activity,
+    badge: "v2",
   },
   {
     name: "Meet the Developer",
