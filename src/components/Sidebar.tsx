@@ -16,6 +16,7 @@ import {
   User,
   Github,
   Linkedin,
+  Database,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { CREATOR_INFO } from "@/data/creator";
@@ -44,6 +45,12 @@ const navigationItems = [
     href: "/dashboard/chat",
     icon: MessageSquare,
     badge: null,
+  },
+  {
+    name: "Knowledge Base",
+    href: "/dashboard/knowledge-base",
+    icon: Database,
+    badge: "RAG",
   },
   {
     name: "Meet the Developer",
@@ -108,6 +115,8 @@ export default function Sidebar() {
                     className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${
                       item.badge === "Palash"
                         ? "bg-emerald-500/20 text-emerald-300"
+                        : item.badge === "RAG"
+                        ? "bg-blue-500/20 text-blue-300"
                         : isActive
                         ? "bg-zinc-700 text-zinc-200"
                         : "bg-zinc-900 text-zinc-400"

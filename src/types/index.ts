@@ -36,6 +36,38 @@ export interface ChatMessage {
   role: "user" | "model" | "system";
   content: string;
   timestamp: string;
+  sources?: RagSourceCitation[];
+  ragMode?: "gemini" | "hybrid-local";
+}
+
+export interface RagDocument {
+  id: string;
+  title: string;
+  sourceType: "paste" | "file" | "preset";
+  content: string;
+  chunkCount: number;
+  embeddingMode: "gemini" | "hybrid-local";
+  createdAt: string;
+}
+
+export interface RagChunk {
+  id: string;
+  documentId: string;
+  documentTitle: string;
+  index: number;
+  text: string;
+  charCount: number;
+  embedding: number[];
+  embeddingMode: "gemini" | "hybrid-local";
+}
+
+export interface RagSourceCitation {
+  chunkId: string;
+  documentId: string;
+  documentTitle: string;
+  excerpt: string;
+  score: number;
+  mode: "gemini" | "hybrid-local";
 }
 
 export interface CloudinaryAsset {

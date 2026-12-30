@@ -12,7 +12,9 @@ import {
   Copy,
   CheckCircle2,
   Cpu,
+  Database,
 } from "lucide-react";
+import Link from "next/link";
 import Header from "@/components/Header";
 import { useApp } from "@/context/AppContext";
 import { ChatMessage } from "@/types";
@@ -43,11 +45,12 @@ const SUGGESTED_PROMPTS = [
 ];
 
 export default function ChatAssistantPage() {
-  const { subscription, spendCredits, customApiKey } = useApp();
+  const { subscription, spendCredits, customApiKey, ragDocuments, ragChunks } = useApp();
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [persona, setPersona] = useState("Principal Full-Stack Architect");
+  const [ragEnabled, setRagEnabled] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -87,6 +90,8 @@ export default function ChatAssistantPage() {
         body: JSON.stringify({
           messages: [...messages, userMsg],
           role: persona,
+          ragEnabled,
+          knowledgeChunks: ragEnabled ? ragChunks : undefined,
           customApiKey: customApiKey || undefined,
         }),
       });
@@ -144,6 +149,20 @@ export default function ChatAssistantPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setRagEnabled((v) => !v)}
+              title="Toggle Retrieval-Augmented Generation from your Knowledge Base"
+              className={`rounded-xl border px-3 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 transition-colors ${
+                ragEnabled
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                  : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white"
+              }`}
+            >
+              <Database className="h-3 w-3" />
+              <span>RAG {ragEnabled ? `On (${ragDocuments.length})` : "Off"}</span>
+            </button>
+
             <select
               value={persona}
               onChange={(e) => setPersona(e.target.value)}
@@ -192,9 +211,30 @@ export default function ChatAssistantPage() {
                 >
                   <div className="whitespace-pre-wrap font-sans space-y-2">{msg.content}</div>
 
+                  {!isUser && msg.sources && msg.sources.length > 0 && (
+                    <div className="mt-3 pt-2.5 border-t border-zinc-800 space-y-1.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 flex items-center gap-1">
+                        <Database className="h-2.5 w-2.5" />
+                        Grounded Sources ({msg.ragMode || "hybrid-local"})
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {msg.sources.map((src, sIdx) => (
+                          <Link
+                            key={src.chunkId}
+                            href="/dashboard/knowledge-base"
+                            className="rounded-md border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[10px] text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300 transition-colors"
+                            title={src.excerpt}
+                          >
+                            [{sIdx + 1}] {src.documentTitle} · {Math.round(src.score * 100)}%
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {!isUser && (
                     <div className="mt-2 pt-2 border-t border-zinc-800 flex items-center justify-between text-[10px] text-zinc-400">
-                      <span>Gemini 1.5 Inference</span>
+                      <span>{msg.sources?.length ? "RAG Grounded Inference" : "Gemini 1.5 Inference"}</span>
                       <button
                         onClick={() => handleCopy(msg.content, msg.id)}
                         className="hover:text-white flex items-center gap-1"

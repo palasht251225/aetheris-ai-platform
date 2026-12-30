@@ -4,6 +4,8 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   CloudinaryAsset,
   GenerationHistoryItem,
+  RagChunk,
+  RagDocument,
   UserSubscription,
 } from "@/types";
 import {
@@ -11,11 +13,14 @@ import {
   INITIAL_GENERATIONS,
   INITIAL_USER_SUBSCRIPTION,
 } from "@/lib/mockData";
+import { getDefaultRagSeed } from "@/lib/rag";
 
 interface AppContextType {
   subscription: UserSubscription;
   history: GenerationHistoryItem[];
   assets: CloudinaryAsset[];
+  ragDocuments: RagDocument[];
+  ragChunks: RagChunk[];
   customApiKey: string;
   customCloudName: string;
   setCustomApiKey: (key: string) => void;
@@ -28,6 +33,9 @@ interface AppContextType {
   addAsset: (asset: CloudinaryAsset) => void;
   deleteAsset: (id: string) => void;
   updateAsset: (id: string, updates: Partial<CloudinaryAsset>) => void;
+  addRagDocument: (doc: RagDocument, chunks: RagChunk[]) => void;
+  deleteRagDocument: (id: string) => void;
+  resetRagKnowledgeBase: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -42,6 +50,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [assets, setAssets] = useState<CloudinaryAsset[]>(
     INITIAL_CLOUDINARY_ASSETS
   );
+  const [ragDocuments, setRagDocuments] = useState<RagDocument[]>([]);
+  const [ragChunks, setRagChunks] = useState<RagChunk[]>([]);
   const [customApiKey, setCustomApiKeyState] = useState<string>("");
   const [customCloudName, setCustomCloudNameState] = useState<string>("");
   const [isLoaded, setIsLoaded] = useState(false);
@@ -63,8 +73,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const savedCloud = localStorage.getItem("aetheris_custom_cloud_name") || localStorage.getItem("palash_ai_custom_cloud_name") || localStorage.getItem("nexus_custom_cloud_name");
       if (savedCloud) setCustomCloudNameState(savedCloud);
+
+      const savedRagDocs = localStorage.getItem("aetheris_rag_docs");
+      const savedRagChunks = localStorage.getItem("aetheris_rag_chunks");
+      if (savedRagDocs && savedRagChunks) {
+        setRagDocuments(JSON.parse(savedRagDocs));
+        setRagChunks(JSON.parse(savedRagChunks));
+      } else {
+        const seed = getDefaultRagSeed();
+        setRagDocuments(seed.documents);
+        setRagChunks(seed.chunks);
+      }
     } catch (e) {
       console.warn("Could not load from localStorage:", e);
+      const seed = getDefaultRagSeed();
+      setRagDocuments(seed.documents);
+      setRagChunks(seed.chunks);
     } finally {
       setIsLoaded(true);
     }
@@ -79,10 +103,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem("aetheris_assets", JSON.stringify(assets));
       localStorage.setItem("aetheris_custom_api_key", customApiKey);
       localStorage.setItem("aetheris_custom_cloud_name", customCloudName);
+      localStorage.setItem("aetheris_rag_docs", JSON.stringify(ragDocuments));
+      localStorage.setItem("aetheris_rag_chunks", JSON.stringify(ragChunks));
     } catch (e) {
       console.warn("Could not save to localStorage:", e);
     }
-  }, [subscription, history, assets, customApiKey, customCloudName, isLoaded]);
+  }, [subscription, history, assets, customApiKey, customCloudName, ragDocuments, ragChunks, isLoaded]);
 
   const spendCredits = (amount: number): boolean => {
     if (subscription.creditsRemaining < amount) {
@@ -158,12 +184,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCustomCloudNameState(name);
   };
 
+  const addRagDocument = (doc: RagDocument, chunks: RagChunk[]) => {
+    setRagDocuments((prev) => [doc, ...prev]);
+    setRagChunks((prev) => [...prev, ...chunks]);
+  };
+
+  const deleteRagDocument = (id: string) => {
+    setRagDocuments((prev) => prev.filter((d) => d.id !== id));
+    setRagChunks((prev) => prev.filter((c) => c.documentId !== id));
+  };
+
+  const resetRagKnowledgeBase = () => {
+    const seed = getDefaultRagSeed();
+    setRagDocuments(seed.documents);
+    setRagChunks(seed.chunks);
+  };
+
   return (
     <AppContext.Provider
       value={{
         subscription,
         history,
         assets,
+        ragDocuments,
+        ragChunks,
         customApiKey,
         customCloudName,
         setCustomApiKey,
@@ -176,6 +220,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         addAsset,
         deleteAsset,
         updateAsset,
+        addRagDocument,
+        deleteRagDocument,
+        resetRagKnowledgeBase,
       }}
     >
       {children}

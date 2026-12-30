@@ -148,6 +148,63 @@ async function runTests() {
     if (postRes.status !== 200) throw new Error(`POST refill failed with ${postRes.status}`);
   });
 
+  // 9. RAG Knowledge Base Route + Ingest + Query + Chat Grounding
+  await test("GET /dashboard/knowledge-base (RAG UI Page)", async () => {
+    const res = await fetch(`${BASE_URL}/dashboard/knowledge-base`);
+    if (res.status !== 200) throw new Error(`Expected 200, got ${res.status}`);
+  });
+
+  await test("POST /api/rag/ingest & /api/rag/query (Full RAG Loop)", async () => {
+    const ingestRes = await fetch(`${BASE_URL}/api/rag/ingest`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Aetheris Caching Spec",
+        content:
+          "Aetheris uses Upstash Redis sliding-window rate limiting with 20 requests per minute on Free tier and 120 requests per minute on Pro tier. Prompt caches use SHA-256 keys derived from templateId and normalized parameters.",
+      }),
+    });
+    if (ingestRes.status !== 200) throw new Error(`Ingest failed with ${ingestRes.status}`);
+    const ingestData = await ingestRes.json();
+    if (!ingestData.success || !ingestData.chunks?.length) {
+      throw new Error("No chunks returned from /api/rag/ingest");
+    }
+
+    const queryRes = await fetch(`${BASE_URL}/api/rag/query`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: "What is the Free tier rate limit in Aetheris?",
+        chunks: ingestData.chunks,
+        topK: 2,
+      }),
+    });
+    if (queryRes.status !== 200) throw new Error(`Query failed with ${queryRes.status}`);
+    const queryData = await queryRes.json();
+    if (!queryData.success || !queryData.answer || !queryData.sources?.length) {
+      throw new Error("RAG query missing grounded answer or citations");
+    }
+    if (!queryData.answer.includes("20 requests per minute")) {
+      throw new Error(`Expected retrieved fact in answer, got: ${queryData.answer}`);
+    }
+  });
+
+  await test("POST /api/chat with ragEnabled=true (Copilot Grounding)", async () => {
+    const res = await fetch(`${BASE_URL}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: [{ role: "user", content: "What accuracy did Palash achieve in Plant Disease Recognition?" }],
+        ragEnabled: true,
+      }),
+    });
+    if (res.status !== 200) throw new Error(`Expected 200, got ${res.status}`);
+    const data = await res.json();
+    if (!data.success || !data.sources?.length) {
+      throw new Error("Expected RAG sources in /api/chat response");
+    }
+  });
+
   console.log("\n=================================================");
   console.log(`📊 Test Results: ${passed} Passed, ${failed} Failed`);
   console.log("=================================================\n");

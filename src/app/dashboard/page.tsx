@@ -20,6 +20,7 @@ import {
   User,
   Github,
   Linkedin,
+  Database,
 } from "lucide-react";
 import Header from "@/components/Header";
 import { useApp } from "@/context/AppContext";
@@ -166,7 +167,7 @@ export default function DashboardOverview() {
       </div>
 
       {/* Quick Access Tiles */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link
           href="/dashboard/text-studio"
           className="group rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 hover:border-zinc-700 transition-all"
@@ -196,6 +197,22 @@ export default function DashboardOverview() {
           <h3 className="font-bold text-white text-sm">Cloudinary Media Engine</h3>
           <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
             Edge image transformations (g_auto, f_auto, background removal) + Gemini Vision insights.
+          </p>
+        </Link>
+
+        <Link
+          href="/dashboard/knowledge-base"
+          className="group rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 hover:border-zinc-700 transition-all"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="h-9 w-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+              <Database className="h-5 w-5" />
+            </div>
+            <ArrowUpRight className="h-4 w-4 text-zinc-500 group-hover:text-white transition-colors" />
+          </div>
+          <h3 className="font-bold text-white text-sm">RAG Knowledge Base</h3>
+          <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+            Chunk, embed, and query custom docs with cosine similarity and inline citations.
           </p>
         </Link>
 
