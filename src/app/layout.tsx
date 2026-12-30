@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
+import { ScrollProgressBar } from "@/components/MotionPrimitives";
 
 export const metadata: Metadata = {
   title: "Aetheris — Next-Gen AI & Edge Media Platform | By Palash Tripathi",
@@ -25,7 +26,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-slate-950 text-slate-100 antialiased font-sans">
+      <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased font-sans overflow-x-hidden">
+        <ScrollProgressBar />
         <AppProvider>{children}</AppProvider>
       </body>
     </html>

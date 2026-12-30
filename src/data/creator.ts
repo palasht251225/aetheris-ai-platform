@@ -44,7 +44,7 @@ export const CREATOR_INFO = {
   education: [
     {
       degree: "B.Tech in Computer Science & Engineering (AI/ML)",
-      institution: "Galgotias College of Engineering & Technology",
+      institution: "Dr. A.P.J. Abdul Kalam Technical University (AKTU)",
       period: "2023 — Present",
       details: "Specializing in Machine Learning, Deep Neural Networks, Natural Language Processing, and Cloud Architecture.",
     },

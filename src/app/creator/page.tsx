@@ -121,7 +121,7 @@ export default function CreatorPage() {
               <div className="space-y-2.5 text-xs text-zinc-300">
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-500">Institution:</span>
-                  <span className="font-medium text-right text-zinc-200">Galgotias College (GCET)</span>
+                  <span className="font-medium text-right text-zinc-200">APJ Abdul Kalam Technical University</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-500">Schooling:</span>

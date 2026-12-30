@@ -51,7 +51,7 @@ export default function Footer() {
             <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">About the Developer</h4>
             <p className="text-xs text-zinc-400">
               {CREATOR_INFO.name} · B.Tech (AIML)
-              <br />Galgotias College of Engg &amp; Tech
+              <br />Full-Stack AI/ML Engineer · AKTU
             </p>
             <div className="flex items-center gap-3 pt-1">
               <a

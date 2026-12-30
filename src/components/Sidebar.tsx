@@ -79,7 +79,7 @@ const navigationItems = [
   },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
   const pathname = usePathname();
   const { subscription } = useApp();
 
@@ -89,7 +89,7 @@ export default function Sidebar() {
   );
 
   return (
-    <aside className="w-64 border-r border-zinc-800 bg-zinc-950 flex flex-col justify-between h-[calc(100vh-61px)] sticky top-[61px] font-sans">
+    <aside className="w-64 border-r border-zinc-800 bg-zinc-950 flex flex-col justify-between h-full lg:h-[calc(100vh-61px)] lg:sticky lg:top-[61px] font-sans overflow-y-auto">
       <div className="p-4 space-y-6">
         {/* Navigation list */}
         <div className="space-y-1">
@@ -103,10 +103,11 @@ export default function Sidebar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-all ${
+                onClick={onNavigate}
+                className={`btn-tactile group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium ${
                   isActive
-                    ? "bg-zinc-800 text-white font-semibold shadow-sm"
-                    : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+                    ? "bg-zinc-800/95 text-white font-semibold shadow-sm border border-zinc-700/60"
+                    : "text-zinc-400 border border-transparent hover:bg-zinc-900 hover:text-zinc-200"
                 }`}
               >
                 <div className="flex items-center gap-2.5">

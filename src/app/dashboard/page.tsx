@@ -23,6 +23,7 @@ import {
   Database,
 } from "lucide-react";
 import Header from "@/components/Header";
+import { TiltSpotlightCard } from "@/components/MotionPrimitives";
 import { useApp } from "@/context/AppContext";
 import { formatDate, truncateText } from "@/lib/utils";
 import { CREATOR_INFO } from "@/data/creator";
@@ -62,7 +63,7 @@ export default function DashboardOverview() {
               </span>
             </div>
             <p className="text-xs text-zinc-400">
-              Galgotias College of Engg &amp; Tech · Computer Science &amp; Engineering (AIML)
+              Full-Stack AI/ML Engineer · APJ Abdul Kalam Technical University (B.Tech CSE-AIML)
             </p>
           </div>
         </div>
@@ -168,69 +169,65 @@ export default function DashboardOverview() {
 
       {/* Quick Access Tiles */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link
-          href="/dashboard/text-studio"
-          className="group rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 hover:border-zinc-700 transition-all"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="h-9 w-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
-              <FileText className="h-5 w-5" />
+        <TiltSpotlightCard className="rounded-2xl border border-zinc-800 bg-zinc-900/40" maxTilt={3.5}>
+          <Link href="/dashboard/text-studio" className="group block p-5 h-full">
+            <div className="flex items-center justify-between mb-3">
+              <div className="h-9 w-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
+                <FileText className="h-5 w-5" />
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
             </div>
-            <ArrowUpRight className="h-4 w-4 text-zinc-500 group-hover:text-white transition-colors" />
-          </div>
-          <h3 className="font-bold text-white text-sm">AI Content &amp; Code Studio</h3>
-          <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-            Generate articles, social threads, product copy, and clean code refactors with Gemini LLMs.
-          </p>
-        </Link>
+            <h3 className="font-bold text-white text-sm">AI Content &amp; Code Studio</h3>
+            <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              Generate articles, social threads, product copy, and clean code refactors with SSE streaming.
+            </p>
+          </Link>
+        </TiltSpotlightCard>
 
-        <Link
-          href="/dashboard/media-studio"
-          className="group rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 hover:border-zinc-700 transition-all"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="h-9 w-9 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center">
-              <ImageIcon className="h-5 w-5" />
+        <TiltSpotlightCard className="rounded-2xl border border-zinc-800 bg-zinc-900/40" maxTilt={3.5} spotlightColor="rgba(56,189,248,0.16)">
+          <Link href="/dashboard/media-studio" className="group block p-5 h-full">
+            <div className="flex items-center justify-between mb-3">
+              <div className="h-9 w-9 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center">
+                <ImageIcon className="h-5 w-5" />
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
             </div>
-            <ArrowUpRight className="h-4 w-4 text-zinc-500 group-hover:text-white transition-colors" />
-          </div>
-          <h3 className="font-bold text-white text-sm">Cloudinary Media Engine</h3>
-          <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-            Edge image transformations (g_auto, f_auto, background removal) + Gemini Vision insights.
-          </p>
-        </Link>
+            <h3 className="font-bold text-white text-sm">Cloudinary Media Engine</h3>
+            <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              Edge image transformations (g_auto, f_auto, background removal) + Gemini Vision insights.
+            </p>
+          </Link>
+        </TiltSpotlightCard>
 
-        <Link
-          href="/dashboard/knowledge-base"
-          className="group rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 hover:border-zinc-700 transition-all"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="h-9 w-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-              <Database className="h-5 w-5" />
+        <TiltSpotlightCard className="rounded-2xl border border-zinc-800 bg-zinc-900/40" maxTilt={3.5} spotlightColor="rgba(245,158,11,0.15)">
+          <Link href="/dashboard/knowledge-base" className="group block p-5 h-full">
+            <div className="flex items-center justify-between mb-3">
+              <div className="h-9 w-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                <Database className="h-5 w-5" />
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
             </div>
-            <ArrowUpRight className="h-4 w-4 text-zinc-500 group-hover:text-white transition-colors" />
-          </div>
-          <h3 className="font-bold text-white text-sm">RAG Knowledge Base</h3>
-          <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-            Chunk, embed, and query custom docs with cosine similarity and inline citations.
-          </p>
-        </Link>
+            <h3 className="font-bold text-white text-sm">RAG Knowledge Base</h3>
+            <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              Chunk, embed, and query custom docs with cosine similarity and inline citations.
+            </p>
+          </Link>
+        </TiltSpotlightCard>
 
-        <Link
-          href="/dashboard/creator"
-          className="group rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 hover:border-zinc-700 transition-all"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="h-9 w-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-              <User className="h-5 w-5" />
+        <TiltSpotlightCard className="rounded-2xl border border-zinc-800 bg-zinc-900/40" maxTilt={3.5} spotlightColor="rgba(16,185,129,0.16)">
+          <Link href="/dashboard/creator" className="group block p-5 h-full">
+            <div className="flex items-center justify-between mb-3">
+              <div className="h-9 w-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                <User className="h-5 w-5" />
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
             </div>
-            <ArrowUpRight className="h-4 w-4 text-zinc-500 group-hover:text-white transition-colors" />
-          </div>
-          <h3 className="font-bold text-white text-sm">Palash&apos;s Engineering Hub</h3>
-          <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-            Read Palash Tripathi&apos;s engineering decisions, portfolio projects, and connect directly.
-          </p>
-        </Link>
+            <h3 className="font-bold text-white text-sm">Palash&apos;s Engineering Hub</h3>
+            <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              Read Palash Tripathi&apos;s engineering decisions, portfolio projects, and connect directly.
+            </p>
+          </Link>
+        </TiltSpotlightCard>
       </div>
 
       {/* Recent Activity */}

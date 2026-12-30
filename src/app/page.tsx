@@ -25,6 +25,12 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CREATOR_INFO } from "@/data/creator";
+import {
+  HeroSpotlightField,
+  MagneticWrap,
+  SpringReveal,
+  TiltSpotlightCard,
+} from "@/components/MotionPrimitives";
 
 const QUICK_PROMPTS = [
   "Explain Cloudinary URL transformations in 3 crisp bullet points",
@@ -70,73 +76,88 @@ export default function LandingPage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-16 pb-24 md:pt-24 md:pb-32 bg-radial-vignette border-b border-zinc-800/80">
+      <section className="relative overflow-hidden pt-16 pb-24 md:pt-24 md:pb-32 bg-radial-vignette bg-grid-pattern border-b border-zinc-800/80">
+        <HeroSpotlightField />
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center space-y-8 relative z-10">
           {/* Creator Announcement Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 text-xs text-zinc-300 shadow-sm hover:border-zinc-700 transition-colors">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-400" />
-            <span>Built by <strong className="text-white">Palash Tripathi</strong></span>
-            <span className="text-zinc-600">·</span>
-            <Link href="/creator" className="text-blue-400 hover:text-blue-300 font-medium flex items-center gap-0.5">
-              View Developer Profile <ChevronRight className="h-3 w-3" />
-            </Link>
-          </div>
+          <SpringReveal y={10}>
+            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/90 backdrop-blur px-3.5 py-1.5 text-xs text-zinc-300 shadow-sm hover:border-zinc-700 transition-colors">
+              <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Built by <strong className="text-white">Palash Tripathi</strong></span>
+              <span className="text-zinc-600">·</span>
+              <Link href="/creator" className="text-blue-400 hover:text-blue-300 font-medium flex items-center gap-0.5">
+                View Developer Profile <ChevronRight className="h-3 w-3" />
+              </Link>
+            </div>
+          </SpringReveal>
 
           {/* Headline */}
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
-            A Faster, Smarter Way to Generate Content &amp;{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-emerald-400">
-              Transform Media
-            </span>
-          </h1>
+          <SpringReveal delayMs={60} y={16}>
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
+              A Faster, Smarter Way to Generate Content &amp;{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-emerald-400">
+                Transform Media
+              </span>
+            </h1>
+          </SpringReveal>
 
           {/* Subtitle */}
-          <p className="mx-auto max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed font-normal">
-            Aetheris unites Google Gemini LLM inference with Cloudinary&apos;s global edge CDN. Generate high-converting copy, refactor complex code, and dynamically transform visual assets without server-side latency.
-          </p>
+          <SpringReveal delayMs={120} y={14}>
+            <p className="mx-auto max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed font-normal">
+              Aetheris unites Google Gemini LLM inference, RAG knowledge grounding, and Cloudinary&apos;s global edge CDN. Stream copy, analyze visuals, and ship resilient full-stack AI workflows.
+            </p>
+          </SpringReveal>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link
-              href="/dashboard"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 hover:bg-blue-500 transition-all active:scale-95"
-            >
-              <span>Launch Studio (100 Free Credits)</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+          <SpringReveal delayMs={180} y={12}>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <MagneticWrap>
+                <Link
+                  href="/dashboard"
+                  className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-500"
+                >
+                  <span>Launch Studio (100 Free Credits)</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </MagneticWrap>
 
-            <Link
-              href="/creator"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:border-zinc-700 hover:text-white transition-colors"
-            >
-              <User className="h-4 w-4 text-emerald-400" />
-              <span>Meet the Engineer</span>
-            </Link>
-          </div>
+              <MagneticWrap strength={0.16}>
+                <Link
+                  href="/creator"
+                  className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/90 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:border-zinc-700 hover:text-white"
+                >
+                  <User className="h-4 w-4 text-emerald-400" />
+                  <span>Meet the Engineer</span>
+                </Link>
+              </MagneticWrap>
+            </div>
+          </SpringReveal>
 
           {/* Trust Metric Strip */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto pt-8 border-t border-zinc-900 text-left">
-            <div className="rounded-xl border border-zinc-900 bg-zinc-900/40 p-3.5">
-              <span className="text-xs text-zinc-500">Image Delivery</span>
-              <p className="text-xl font-bold text-white mt-0.5">Sub-100ms</p>
-              <p className="text-[11px] text-zinc-400">Via Cloudinary Global Edge</p>
+          <SpringReveal delayMs={240} y={16}>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto pt-8 border-t border-zinc-900 text-left">
+              <TiltSpotlightCard className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3.5" maxTilt={3.5}>
+                <span className="text-xs text-zinc-500">Image Delivery</span>
+                <p className="text-xl font-bold text-white mt-0.5">Sub-100ms</p>
+                <p className="text-[11px] text-zinc-400">Via Cloudinary Global Edge</p>
+              </TiltSpotlightCard>
+              <TiltSpotlightCard className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3.5" maxTilt={3.5} spotlightColor="rgba(56,189,248,0.16)">
+                <span className="text-xs text-zinc-500">Core AI Engine</span>
+                <p className="text-xl font-bold text-white mt-0.5">Gemini 1.5</p>
+                <p className="text-[11px] text-zinc-400">Streaming + RAG + Vision</p>
+              </TiltSpotlightCard>
+              <TiltSpotlightCard className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3.5" maxTilt={3.5} spotlightColor="rgba(99,102,241,0.16)">
+                <span className="text-xs text-zinc-500">App Framework</span>
+                <p className="text-xl font-bold text-white mt-0.5">Next.js 14</p>
+                <p className="text-[11px] text-zinc-400">v2.0 Security &amp; Telemetry</p>
+              </TiltSpotlightCard>
+              <TiltSpotlightCard className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3.5" maxTilt={3.5} spotlightColor="rgba(16,185,129,0.16)">
+                <span className="text-xs text-zinc-500">Creator &amp; Lead</span>
+                <p className="text-xl font-bold text-emerald-400 mt-0.5">Palash T.</p>
+                <p className="text-[11px] text-zinc-400">Full-Stack AI/ML Engineer</p>
+              </TiltSpotlightCard>
             </div>
-            <div className="rounded-xl border border-zinc-900 bg-zinc-900/40 p-3.5">
-              <span className="text-xs text-zinc-500">Core AI Engine</span>
-              <p className="text-xl font-bold text-white mt-0.5">Gemini 1.5</p>
-              <p className="text-[11px] text-zinc-400">Flash Reasoning &amp; Vision</p>
-            </div>
-            <div className="rounded-xl border border-zinc-900 bg-zinc-900/40 p-3.5">
-              <span className="text-xs text-zinc-500">App Framework</span>
-              <p className="text-xl font-bold text-white mt-0.5">Next.js 14</p>
-              <p className="text-[11px] text-zinc-400">React 18 &amp; Server Handlers</p>
-            </div>
-            <div className="rounded-xl border border-zinc-900 bg-zinc-900/40 p-3.5">
-              <span className="text-xs text-zinc-500">Creator &amp; Lead</span>
-              <p className="text-xl font-bold text-emerald-400 mt-0.5">Palash T.</p>
-              <p className="text-[11px] text-zinc-400">Galgotias (B.Tech AIML)</p>
-            </div>
-          </div>
+          </SpringReveal>
         </div>
       </section>
 
@@ -243,7 +264,7 @@ export default function LandingPage() {
                 Engineered by Palash Tripathi
               </h2>
               <p className="text-xs sm:text-sm text-zinc-400">
-                Full-Stack AI/ML Engineer · B.Tech Computer Science (AIML) at Galgotias College
+                Full-Stack AI/ML Engineer · B.Tech Computer Science (AIML), APJ Abdul Kalam Technical University
               </p>
             </div>
 

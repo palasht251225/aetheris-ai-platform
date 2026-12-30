@@ -46,7 +46,7 @@ export default function Header({
         {actionText && actionHref && (
           <Link
             href={actionHref}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-500 transition-all active:scale-95"
+            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-500"
           >
             {actionIcon}
             <span>{actionText}</span>

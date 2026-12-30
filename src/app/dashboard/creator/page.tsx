@@ -62,7 +62,7 @@ export default function DashboardCreatorPage() {
                 </span>
               </div>
               <p className="text-xs text-blue-400 font-medium">{CREATOR_INFO.role}</p>
-              <p className="text-[11px] text-zinc-400">Galgotias College of Engineering & Technology (B.Tech CSE - AIML)</p>
+              <p className="text-[11px] text-zinc-400">Full-Stack AI/ML Engineer · APJ Abdul Kalam Technical University (B.Tech CSE - AIML)</p>
             </div>
           </div>
 
